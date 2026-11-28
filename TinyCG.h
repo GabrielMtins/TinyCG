@@ -20,8 +20,6 @@ misrepresented as being the original software.
 */
 
 /*
-Introduction
-
 TinyCG is an utility library for Computer Graphics. It is written in
 C89 (ANSI C) without dependencies and distributed under the zlib license.
 
@@ -61,47 +59,39 @@ typedef float TCG_Vec3[3];
 
 typedef struct TCG_Data {
 	/**
-	 * raw and w are dynamic vectors that are managed by the user.
+	 * @brief Raw is a dynamic array of vertices with size (capacity * stride) in floats.
 	 */
 	float *raw;
+
+	/**
+	 * @brief w is a dynamic array with size capacity in floats.
+	 */
 	float *w;
 
 	void *userdata;
 
 	/**
-    * If capacity > len, a function can call increaseCapacity() to be able
+    * @brief If capacity > len, a function can call increaseCapacity() to be able
     * to handle more data. The first argument is the struct that called the
     * function and the second argument is the new expected capacity.
-	* Returns 0 if it failed its allocation of more data. 
+	* Returns 0 if it fails to allocate of more data. 
     */
 	int (*increaseCapacity)(struct TCG_Data *, TCG_Uint);
 
 	/**
-	 * The first argument is userdata and the second argument is a pointer
-	 * to the vertex data. */
+	 * @brief The first argument is userdata and the second argument is a pointer
+	 * to the vertex data.
+	 */
 	void (*putPixel)(void *, const void *);
 
 	/**
-	 * For line polygon_type = 2, for triangle polygon_type = 3 etc.
+	 * @brief The number of points of the polygon that the data uses.
 	 */
 	TCG_Uint polygon_type;
 
 	/**
-	 * Since the library doesn't know what type of data it is handling,
-	 * you need to set the stride (the number of floats that your type has)
-	 * and the offset of the position vec3 relative to the start of the type.
-	 *
-	 * For example, if you have:
-	 *
-	 * typedef struct {
-	 *     float x, y, z;
-	 *     float u, v;
-	 * } Vertex;
-	 *
-	 * Then:
-	 * position_offset = 0 // the position vec3 starts at 0
-	 * stride = 5 // the type has five floats
-	 * */
+	 * The offset
+	*/
 	TCG_Uint position_offset;
 
 	/**
@@ -371,6 +361,7 @@ void TCG_Mat4Mul(const TCG_Mat4 a, TCG_Mat4 b);
 /**
  * @brief Compare the average depth of two polygons.
  *
+ * @param data data.
  * @param p1 the start vertex index of the first polygon.
  * @param p2 the start vertex index of the second polygon.
  * @retval -1 if the average depth of the first polygon is less than the average
