@@ -158,17 +158,17 @@ Variables:
 
 -  int(\* increaseCapacity  <br>_If capacity &gt; len, a function can call_ [_**increaseCapacity()**_](#variable-increasecapacity)_ to be able to handle more data. The first argument is the struct that called the function and the second argument is the new expected capacity. Returns 0 if it fails to allocate of more data._
 
--  [**TCG\_Uint**](#typedef-tcg_uint) len  
+-  [**TCG\_Uint**](#typedef-tcg_uint) len  <br>_The number of vertices the data contains._
 
 -  [**TCG\_Uint**](#typedef-tcg_uint) polygon_type  <br>_The number of points of the polygon that the data uses._
 
--  [**TCG\_Uint**](#typedef-tcg_uint) position_offset  <br>The offset
+-  [**TCG\_Uint**](#typedef-tcg_uint) position_offset  <br>_The offset from the vertex start of the position vector in floats._
 
 -  void(\* putPixel  <br>_The first argument is userdata and the second argument is a pointer to the vertex data._
 
 -  float \* raw  <br>_Raw is a dynamic array of vertices with size (capacity \* stride) in floats._
 
--  [**TCG\_Uint**](#typedef-tcg_uint) stride  <br>The number of floats that your data type has.
+-  [**TCG\_Uint**](#typedef-tcg_uint) stride  <br>_The number of floats that your data type has._
 
 -  void \* userdata  
 

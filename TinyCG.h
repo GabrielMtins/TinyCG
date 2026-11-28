@@ -90,25 +90,25 @@ typedef struct TCG_Data {
 	TCG_Uint polygon_type;
 
 	/**
-	 * The offset
-	*/
+	 * @brief The offset from the vertex start of the position vector in floats.
+	 */
 	TCG_Uint position_offset;
 
 	/**
-	 * The number of floats that your data type has.
+	 * @brief The number of floats that your data type has.
 	 */
 	TCG_Uint stride;
 
+	/**
+	 * @brief The number of vertices the data contains.
+	 */
 	TCG_Uint len;
+
 	TCG_Uint capacity;
 } TCG_Data;
 
 /**
- * @name Vertex Manipulation Functions
- *
- * @brief Functions that manipulate on vertices. If data is passed as a pointer
- * with no const qualifier, then the function may modify the vertex vector
- * length or capacity.
+ * @defgroup vertex_manipulation_functions Vertex Manipulation Functions
  *
  * @{
  */
@@ -253,7 +253,7 @@ void TCG_Triangulate(TCG_Data *data);
 /** @} */
 
 /**
- * @name Math related functions.
+ * @defgroup math_functions Math related functions.
  * @{
  */
 
@@ -354,7 +354,7 @@ void TCG_Mat4Mul(const TCG_Mat4 a, TCG_Mat4 b);
 /** @} */
 
 /**
- * @name Sorting related functions.
+ * @defgroup sort_functions Sorting related functions.
  * @{
  */
 
@@ -394,7 +394,7 @@ int TCG_IsSortedByDepth(const TCG_Data *data);
 /** @} */
 
 /**
- * @name Rasterization related functions.
+ * @defgroup rasterization_functions Rasterization related functions.
  * @{
  */
 
