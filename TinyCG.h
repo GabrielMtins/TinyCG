@@ -59,10 +59,6 @@ typedef unsigned int TCG_Uint;
 typedef float TCG_Mat4[16];
 typedef float TCG_Vec3[3];
 
-typedef union TestUnion {
-	int hi;
-} TestUnion;
-
 typedef struct TCG_Data {
 	/**
 	 * raw and w are dynamic vectors that are managed by the user.
@@ -117,19 +113,7 @@ typedef struct TCG_Data {
 	TCG_Uint capacity;
 } TCG_Data;
 
-/* ==== PUBLIC API DECLARATIONS BEGIN ==== */
-
 /**
- * @defgroup vertex_ops Vertex Manipulation Functions
- *
- * @brief Functions that manipulate on vertices. If data is passed as a pointer
- * with no const qualifier, then the function may modify the vertex vector
- * length or capacity.
- *
- * @{
- */
-
-/*
  * @name Vertex Manipulation Functions
  *
  * @brief Functions that manipulate on vertices. If data is passed as a pointer
