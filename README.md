@@ -80,12 +80,6 @@ This repository contains the two following examples:
 - [example2.c](/example2.c): Basic SDL3 example with use of the rendering functions.
 # API Reference
 
-## Header files
-
-- [TinyCG.h](#file-tinycgh)
-
-## File TinyCG.h
-
 
 
 
