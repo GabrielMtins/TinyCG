@@ -19,15 +19,19 @@ misrepresented as being the original software.
 3. This notice may not be removed or altered from any source distribution.
 */
 
-/*
+/**
+@mainpage
+# Introduction
 TinyCG is an utility library for Computer Graphics. It is written in
 C89 (ANSI C) without dependencies and distributed under the zlib license.
 
 TinyCG is a single-header library. To use it in your project, you must do
 this in at least one source file:
 
+```
 #define TINYCG_IMPLEMENTATION
 #include "TinyCG.h"
+```
 
 By default, TinyCG does not have any dependencies, not even libc. This means
 that you need to set up the library with your own custom allocators through
@@ -57,6 +61,26 @@ typedef unsigned int TCG_Uint;
 typedef float TCG_Mat4[16];
 typedef float TCG_Vec3[3];
 
+/**
+ * @brief TinyCG use the TCG_Data structure as an abstraction to access your
+ * data.
+ *
+ * The library works with arbitrary types of data. It interprets your vertex
+ * data as an array of float values. For example:
+ *
+ * ```
+ * typedef struct Vertex {
+ *    float x, y, z;
+ *    float r, g, b;
+ *    float u, v;
+ * };
+ * ```
+ *
+ * Internally, this is equivalent to an array of 8 floats. So, the library
+ * interpret your data as an array of *stride* floats. The library also knows
+ * where the position starts through the variable position_offset. The rest of
+ * the data may be interpolated (for example when clipping triangles).
+ */
 typedef struct TCG_Data {
 	/**
 	 * @brief Raw is a dynamic array of vertices with size (capacity * stride) in floats.
@@ -108,7 +132,7 @@ typedef struct TCG_Data {
 } TCG_Data;
 
 /**
- * @defgroup vertex_manipulation_functions Vertex Manipulation Functions
+ * @defgroup vertex_functions Vertex related functions
  *
  * @{
  */

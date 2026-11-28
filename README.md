@@ -90,15 +90,49 @@ This repository contains the two following examples:
 
 
 
-## Structures and Types
+## Structures and Types Documentation
 
-| Type | Name |
-| ---: | :--- |
-| struct | [**TCG\_Data**](#struct-tcg_data) <br> |
-| typedef struct [**TCG\_Data**](#struct-tcg_data) | [**TCG\_Data**](#typedef-tcg_data)  <br> |
-| typedef float | [**TCG\_Mat4**](#typedef-tcg_mat4)  <br> |
-| typedef unsigned int | [**TCG\_Uint**](#typedef-tcg_uint)  <br> |
-| typedef float | [**TCG\_Vec3**](#typedef-tcg_vec3)  <br> |
+### struct `TCG_Data`
+
+_TinyCG use the_ [_**TCG\_Data**_](#struct-tcg_data)_ structure as an abstraction to access your data._
+
+The library works with arbitrary types of data. It interprets your vertex data as an array of float values. For example:
+
+
+````cpp
+typedef struct Vertex {
+   float x, y, z;
+   float r, g, b;
+   float u, v;
+};
+````
+
+
+
+Internally, this is equivalent to an array of 8 floats. So, the library interpret your data as an array of _stride_ floats. The library also knows where the position starts through the variable position\_offset. The rest of the data may be interpolated (for example when clipping triangles).
+
+Variables:
+
+-  [**TCG\_Uint**](#typedef-tcg_uint) capacity  
+
+-  int(\* increaseCapacity  <br>_If capacity &gt; len, a function can call_ [_**increaseCapacity()**_](#variable-increasecapacity)_ to be able to handle more data. The first argument is the struct that called the function and the second argument is the new expected capacity. Returns 0 if it fails to allocate of more data._
+
+-  [**TCG\_Uint**](#typedef-tcg_uint) len  <br>_The number of vertices the data contains._
+
+-  [**TCG\_Uint**](#typedef-tcg_uint) polygon_type  <br>_The number of points of the polygon that the data uses._
+
+-  [**TCG\_Uint**](#typedef-tcg_uint) position_offset  <br>_The offset from the vertex start of the position vector in floats._
+
+-  void(\* putPixel  <br>_The first argument is userdata and the second argument is a pointer to the vertex data._
+
+-  float \* raw  <br>_Raw is a dynamic array of vertices with size (capacity \* stride) in floats._
+
+-  [**TCG\_Uint**](#typedef-tcg_uint) stride  <br>_The number of floats that your data type has._
+
+-  void \* userdata  
+
+-  float \* w  <br>_w is a dynamic array with size capacity in floats._
+
 
 ## Functions
 
@@ -135,69 +169,6 @@ This repository contains the two following examples:
 |  int | [**TCG\_SortByDepth**](#function-tcg_sortbydepth) ([**TCG\_Data**](#struct-tcg_data) \*data) <br>_Sort polygons by depth._ |
 |  void | [**TCG\_Transform**](#function-tcg_transform) (const [**TCG\_Data**](#struct-tcg_data) \*data, const [**TCG\_Mat4**](#typedef-tcg_mat4) m) <br>_Transform the vertices in the data by using a matrix transforation._ |
 |  void | [**TCG\_Triangulate**](#function-tcg_triangulate) ([**TCG\_Data**](#struct-tcg_data) \*data) <br>_Triangulate a mesh._ |
-
-## Macros
-
-| Type | Name |
-| ---: | :--- |
-| define  | [**TCG\_BACKFACE**](#define-tcg_backface)  0<br> |
-| define  | [**TCG\_FRONTFACE**](#define-tcg_frontface)  1<br> |
-| define  | [**TCG\_LINE**](#define-tcg_line)  2<br> |
-| define  | [**TCG\_NULL**](#define-tcg_null)  (0)<br> |
-| define  | [**TCG\_QUAD**](#define-tcg_quad)  4<br> |
-| define  | [**TCG\_TRIANGLE**](#define-tcg_triangle)  3<br> |
-
-## Structures and Types Documentation
-
-### struct `TCG_Data`
-
-
-Variables:
-
--  [**TCG\_Uint**](#typedef-tcg_uint) capacity  
-
--  int(\* increaseCapacity  <br>_If capacity &gt; len, a function can call_ [_**increaseCapacity()**_](#variable-increasecapacity)_ to be able to handle more data. The first argument is the struct that called the function and the second argument is the new expected capacity. Returns 0 if it fails to allocate of more data._
-
--  [**TCG\_Uint**](#typedef-tcg_uint) len  <br>_The number of vertices the data contains._
-
--  [**TCG\_Uint**](#typedef-tcg_uint) polygon_type  <br>_The number of points of the polygon that the data uses._
-
--  [**TCG\_Uint**](#typedef-tcg_uint) position_offset  <br>_The offset from the vertex start of the position vector in floats._
-
--  void(\* putPixel  <br>_The first argument is userdata and the second argument is a pointer to the vertex data._
-
--  float \* raw  <br>_Raw is a dynamic array of vertices with size (capacity \* stride) in floats._
-
--  [**TCG\_Uint**](#typedef-tcg_uint) stride  <br>_The number of floats that your data type has._
-
--  void \* userdata  
-
--  float \* w  <br>_w is a dynamic array with size capacity in floats._
-
-### typedef `TCG_Data`
-
-```c
-typedef struct TCG_Data TCG_Data;
-```
-
-### typedef `TCG_Mat4`
-
-```c
-typedef float TCG_Mat4[16];
-```
-
-### typedef `TCG_Uint`
-
-```c
-typedef unsigned int TCG_Uint;
-```
-
-### typedef `TCG_Vec3`
-
-```c
-typedef float TCG_Vec3[3];
-```
-
 
 ## Functions Documentation
 
@@ -759,42 +730,14 @@ This function will change the polygon\_type to TCG\_TRIANGLE afterwards.
 
 * `data` data.
 
-## Macros Documentation
+## Macros
 
-### define `TCG_BACKFACE`
-
-```c
-#define TCG_BACKFACE 0
-```
-
-### define `TCG_FRONTFACE`
-
-```c
-#define TCG_FRONTFACE 1
-```
-
-### define `TCG_LINE`
-
-```c
-#define TCG_LINE 2
-```
-
-### define `TCG_NULL`
-
-```c
-#define TCG_NULL (0)
-```
-
-### define `TCG_QUAD`
-
-```c
-#define TCG_QUAD 4
-```
-
-### define `TCG_TRIANGLE`
-
-```c
-#define TCG_TRIANGLE 3
-```
-
+| Type | Name |
+| ---: | :--- |
+| define  | [**TCG\_BACKFACE**](#define-tcg_backface)  0<br> |
+| define  | [**TCG\_FRONTFACE**](#define-tcg_frontface)  1<br> |
+| define  | [**TCG\_LINE**](#define-tcg_line)  2<br> |
+| define  | [**TCG\_NULL**](#define-tcg_null)  (0)<br> |
+| define  | [**TCG\_QUAD**](#define-tcg_quad)  4<br> |
+| define  | [**TCG\_TRIANGLE**](#define-tcg_triangle)  3<br> |
 
