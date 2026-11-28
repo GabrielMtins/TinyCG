@@ -62,7 +62,7 @@ typedef float TCG_Mat4[16];
 typedef float TCG_Vec3[3];
 
 /**
- * @brief TinyCG use the TCG_Data structure as an abstraction to access your
+ * @brief TinyCG use this structure as an abstraction to access your
  * data.
  *
  * The library works with arbitrary types of data. It interprets your vertex
@@ -246,6 +246,8 @@ void TCG_CullFaces(TCG_Data *data, int flags);
 /**
  * @brief Divide the position vector by w for all vertices.
  *
+ * The (x, y, z) of all vertices will be normalized.
+ *
  * @param data data.
  *
  * @sa TCG_ScaleToScreenSize
@@ -254,6 +256,8 @@ void TCG_ApplyProjection(const TCG_Data *data);
 
 /**
  * @brief Transform the normalized position vectors to screen space.
+ *
+ * The (x, y) coordinates of the vertices will be transformed. Z will stil be normalized.
  *
  * The convention is that (0, 0) is on the top left of the screen, so it inverts the Y-axis.
  *

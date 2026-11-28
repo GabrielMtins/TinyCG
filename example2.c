@@ -55,6 +55,7 @@ static SDL_Renderer *renderer;
 static SDL_Texture *my_texture;
 static SDL_Surface *surface_data;
 static TCG_Data data;
+static TCG_Mat4 projection;
 static float rotation = 0.0f;
 
 void get_pixel_color(float u, float v, float *r, float *g, float *b) {
@@ -107,27 +108,20 @@ void put_pixel(void *userdata, const void *vertex_ptr) {
 }
 
 void render(void) {
-	TCG_Mat4 res, op;
+	TCG_Mat4 res;
 	TCG_Vec3 pos = {0.0f, 0.0f, -1.5f};
 	TCG_Vec3 scale = {0.5f, 0.5f, 0.5f};
 
 	TCG_Mat4Identity(res);
 
-	TCG_Mat4Scale(op, scale);
-	TCG_Mat4Mul(op, res);
+	TCG_Mat4ScaleMul(res, scale);
+	TCG_Mat4RotateYMul(res, rotation);
+	TCG_Mat4RotateXMul(res, rotation * 2.0f);
+	TCG_Mat4TranslateMul(res, pos);
 
-	TCG_Mat4RotateY(op, rotation);
-	TCG_Mat4Mul(op, res);
+	TCG_Mat4Mul(projection, res);
 
-	TCG_Mat4RotateX(op, rotation * 2.0f);
-	TCG_Mat4Mul(op, res);
-
-	TCG_Mat4Translate(op, pos);
-	TCG_Mat4Mul(op, res);
-
-	TCG_Mat4Perspective(op, TCG_Radians(45.0f), 1.77f, 0.01f, 10.0f);
-	TCG_Mat4Mul(op, res);
-
+	/* Reset data length */
 	data.len = 0;
 	data.polygon_type = TCG_QUAD;
 
@@ -138,13 +132,10 @@ void render(void) {
 	/* Clipping must be done before dividing the points by w. */
 	TCG_SmartClipping(&data);
 	TCG_ApplyProjection(&data);
-	TCG_ScaleToScreenSize(&data, 640, 360);
+	TCG_ScaleToScreenSize(&data, 1280, 720);
 	/* culling can be only applied after the points are already in screen
 	 * coordinates. */
 	TCG_CullFaces(&data, TCG_BACKFACE);
-	/* sorting is optional; you only really need it if you are going to render
-	 * the data using painter's algorithm. */
-	TCG_SortByDepth(&data);
 
 	SDL_SetRenderDrawColor(renderer, 0xff, 0xff, 0xff, 0xff);
 
@@ -164,17 +155,25 @@ int main(void) {
 	SDL_SetRenderVSync(renderer, 1);
 
 	data = TCG_BaseData(
-			4,
+			TCG_QUAD,
 			sizeof(Vertex) / sizeof(float),
 			0
+			);
+
+	TCG_Mat4Perspective(
+			projection,
+			TCG_Radians(45.0f),
+			1.7778f,
+			0.1f,
+			10.0f
 			);
 
 	my_texture = SDL_CreateTexture(
 			renderer,
 			SDL_PIXELFORMAT_RGBA32,
 			SDL_TEXTUREACCESS_STREAMING,
-			640,
-			360
+			1280,
+			720
 			);
 
 	data.putPixel = put_pixel;
