@@ -1,43 +1,44 @@
-/** LICENSE
- * Copyright (c) 2026 Gabriel Martins
- *
- * This software is provided 'as-is', without any express or implied warranty.
- * In no event will the authors be held liable for any damages arising from the
- * use of this software.
- *
- * Permission is granted to anyone to use this software for any purpose,
- * including commercial applications, and to alter it and redistribute it
- * freely, subject to the following restrictions:
- *
- * 1. The origin of this software must not be misrepresented; you must not claim
- * that you wrote the original software. If you use this software in a product,
- * an acknowledgment in the product documentation would be appreciated but is
- * not required.
- * 2. Altered source versions must be plainly marked as such, and must not be
- * misrepresented as being the original software.
- * 3. This notice may not be removed or altered from any source distribution.
- */
+/*
+LICENSE
+Copyright (c) 2026 Gabriel Martins
 
-/**
- * Introduction
- *
- * TinyCG is an utility library for Computer Graphics. It is written in
- * C89 (ANSI C) without dependencies and distributed under the zlib license.
- *
- * TinyCG is a single-header library. To use it in your project, you must do
- * this in at least one source file:
- *
- * #define TINYCG_IMPLEMENTATION
- * #include "TinyCG.h"
- *
- * By default, TinyCG does not have any dependencies, not even libc. This means
- * that you need to set up the library with your own custom allocators through
- * function pointers like increaseCapacity (see TCG_Data). If you define
- * TINYCG_USE_STDLIB before the implementation then the function pointer
- * increaseCapacity will be set to a default allocator that uses stdlib malloc
- * and realloc. With this, you can just append your data with TCG_AppendData
- * without providing a custom allocator.
- */
+This software is provided 'as-is', without any express or implied warranty.
+In no event will the authors be held liable for any damages arising from the
+use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not claim
+that you wrote the original software. If you use this software in a product,
+an acknowledgment in the product documentation would be appreciated but is
+not required.
+2. Altered source versions must be plainly marked as such, and must not be
+misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+*/
+
+/*
+Introduction
+
+TinyCG is an utility library for Computer Graphics. It is written in
+C89 (ANSI C) without dependencies and distributed under the zlib license.
+
+TinyCG is a single-header library. To use it in your project, you must do
+this in at least one source file:
+
+#define TINYCG_IMPLEMENTATION
+#include "TinyCG.h"
+
+By default, TinyCG does not have any dependencies, not even libc. This means
+that you need to set up the library with your own custom allocators through
+function pointers like increaseCapacity (see TCG_Data). If you define
+TINYCG_USE_STDLIB before the implementation then the function pointer
+increaseCapacity will be set to a default allocator that uses stdlib malloc
+and realloc. With this, you can just append your data with TCG_AppendData
+without providing a custom allocator.
+*/
 
 #ifndef TINYCG_H
 #define TINYCG_H
@@ -57,6 +58,10 @@ extern "C" {
 typedef unsigned int TCG_Uint;
 typedef float TCG_Mat4[16];
 typedef float TCG_Vec3[3];
+
+typedef union TestUnion {
+	int hi;
+} TestUnion;
 
 typedef struct TCG_Data {
 	/**
@@ -114,105 +119,242 @@ typedef struct TCG_Data {
 
 /* ==== PUBLIC API DECLARATIONS BEGIN ==== */
 
-/* ==== VERTEX MANIPULATION ==== */
+/**
+ * @defgroup vertex_ops Vertex Manipulation Functions
+ *
+ * @brief Functions that manipulate on vertices. If data is passed as a pointer
+ * with no const qualifier, then the function may modify the vertex vector
+ * length or capacity.
+ *
+ * @{
+ */
+
+/*
+ * @name Vertex Manipulation Functions
+ *
+ * @brief Functions that manipulate on vertices. If data is passed as a pointer
+ * with no const qualifier, then the function may modify the vertex vector
+ * length or capacity.
+ *
+ * @{
+ */
 
 /**
- * Creates a base data type with the following arguments, and settings others
- * to NULL or zero.
+ * @brief Create a data type with the specified arguments.
+ *
+ * By default, the non-specified members of the data are NULL or 0. If
+ * TINYCG_USE_STDLIB is set, then increaseCapacity is set to a default allocator
+ * based on malloc.
+ *
+ * @param polygon_type the number of points the polygon has. For convenience,
+ * the API has flags such as TCG_LINE, TCG_TRIANGLE and TCG_QUAD.
+ * @param stride the number of floats the vertex has.
+ * @param position_offset the offset from the start of the position vector (x,
+ * y, z) in floats.
+ * @returns a TCG_Data struct set with the specified values.
  */
 TCG_Data TCG_BaseData(TCG_Uint polygon_type, TCG_Uint stride, TCG_Uint position_offset);
 
 /**
+ * @brief Free the memory used by the float vector raw.
+ *
  * This function can be used only if TINYCG_USE_STDLIB is defined. It frees the
  * memory allocated by the default allocator.
+ *
+ * @param data data.
  */
 void TCG_FreeData(TCG_Data *data);
 
 /**
- * Copies num_points in p to the end of the data, increasing the capacity
- * if necessary. It also sets the w value of the news points as 1.0f.
- * Returns 0 if it fails (if it increaseCapacity fails).
+ * @brief Append N points to the vertex vector in a TCG_Data.
+ *
+ * Copies the num_points in p to the end of the vertex vector and sets the w
+ * value to 1.0f. It may increase capacity.
+ *
+ * The funcion will fail if it fails to increase the capacity.
+ *
+ * @param data data.
+ * @param p an array with num_points vertices.
+ * @param num_points the number of points in the array.
+ * @returns 1 at success, 0 at failure.
  */
 int TCG_AppendData(TCG_Data *data, const void *p, TCG_Uint num_points);
 
 /**
- * Transforms the data by using the given matrix. The matrix must be in the
- * column-major format.
+ * @brief Transform the vertices in the data by using a matrix transforation.
+ *
+ * The matrix must be in the column-major format.
+ *
+ * @param data data.
+ * @param m a valid matrix transformation.
  */
 void TCG_Transform(const TCG_Data *data, const TCG_Mat4 m);
 
 /**
- * Transforms the data by using the given matrix in a given interval. The matrix
- * must be in the column-major format.
- */
-void TCG_TransformPart(const TCG_Data *data, const TCG_Mat4 m, TCG_Uint start_point, TCG_Uint len);
-
-/**
- * Resets homogenous coordinates w to 1.0f.
+ * @brief Reset the homogenous value w to 1.0f.
+ *
+ * @param data data.
  */
 void TCG_ResetW(const TCG_Data *data);
 
 /**
- * Clips a polygon if it contains at least a point outside the view frustum.
+ * @brief Remove polygons that contains at least a point outsite the view
+ * frustum.
+ *
+ * @param data data.
+ *
+ * @sa TCG_SmartClipping
+ * @sa TCG_CullFaces
  */
 void TCG_DumbClipping(TCG_Data *data);
 
 /**
- * Clips lines or triangles properly by intersecting and splitting them with the
- * view frustum planes. For other types of polygons, the
- * function just calls TCG_DumbClipping instead.
+ * @brief Clip polygons by intersecting and splitting them with the view frustum
+ * planes.
+ *
+ * This function only works with lines or triangles (TCG_LINE or TCG_TRIANGLE).
+ * For other types of polygons, it calls TCG_DumbClipping.
+ *
  * This function must be called before applying the projection with
  * TCG_ApplyProjection.
+ *
+ * It may increase the capacity of the vertex vector.
+ *
+ * @param data data.
+ * @returns 1 at success, 0 at failure.
+ *
+ * @sa TCG_DumbClipping
+ * @sa TCG_CullFaces
  */
-void TCG_SmartClipping(TCG_Data *data);
+int TCG_SmartClipping(TCG_Data *data);
 
 /**
- * Cull front or back faces. Only works with triangles.
- * flags can be TCG_FRONTFACE or TCG_BACKFACE
- * This function can be called only after the projection was applied
- * to the vertices (TCG_ApplyProjection) and it was scaled to the screen space
+ * @brief Cull triangle backfaces or frontfaces.
+ *
+ * This function only works with triangles.
+ *
+ * This function can be called only after the projection was applied to the
+ * vertices (TCG_ApplyProjection) and it was scaled to the screen space
  * (TCG_ScaleToScreenSize).
+ *
+ * @param data data.
+ * @param flags flags (TCG_BACKFACE or TCG_FRONTFACE).
+ *
+ * @sa TCG_DumbClipping
+ * @sa TCG_SmartClipping
  */
 void TCG_CullFaces(TCG_Data *data, int flags);
 
 /**
- * Divides every position by w.
+ * @brief Divide the position vector by w for all vertices.
+ *
+ * @param data data.
+ *
+ * @sa TCG_ScaleToScreenSize
  */
 void TCG_ApplyProjection(const TCG_Data *data);
 
 /**
- * Transforms the normalized space to screen space.
- * The convention is that (0, 0) is on the top left of the screen, so
- * it inverts the Y-axis.
+ * @brief Transform the normalized position vectors to screen space.
+ *
+ * The convention is that (0, 0) is on the top left of the screen, so it inverts the Y-axis.
+ *
+ * @param data data.
+ * @param w the width of the screen.
+ * @param h the height of the screen.
+ *
+ * @sa TCG_ApplyProjection
  */
 void TCG_ScaleToScreenSize(const TCG_Data *data, TCG_Uint w, TCG_Uint h);
 
 /**
- * Triangulates a mesh that has polygon_type > 3.
+ * @brief Triangulate a mesh.
+ *
+ * This function will change the polygon_type to TCG_TRIANGLE afterwards.
+ *
+ * @param data data.
  */
 void TCG_Triangulate(TCG_Data *data);
 
-/* ==== MATH AND MATRICES ==== */
+/** @} */
 
+/**
+ * @name Math related functions.
+ * @{
+ */
+
+/**
+ * @brief Convert an angle from degrees to radians.
+ *
+ * @param x the angle in degrees.
+ * @returns the angle in radians.
+ */
 float TCG_Radians(float x);
 
 /**
- * Computes a perspective matrix with the given values.
+ * @brief Compute a perspective matrix with the given parameters.
+ *
+ * @param m matrix.
+ * @param fov_y vertical field of view.
+ * @param ratio the width over height ratio.
+ * @param near the near plane.
+ * @param far the far plane.
  */
 void TCG_Mat4Perspective(TCG_Mat4 m, float fov_y, float ratio, float near, float far);
 
-/**
+/*
  * The following functions do NOT compute matrix multiplications.
  * They just copies the value to the matrix passed as an argument.
  */
-void TCG_Mat4Identity(TCG_Mat4 m);
-void TCG_Mat4Translate(TCG_Mat4 m, TCG_Vec3 position);
-void TCG_Mat4Scale(TCG_Mat4 m, TCG_Vec3 scale);
-void TCG_Mat4RotateX(TCG_Mat4 m, float angle);
-void TCG_Mat4RotateY(TCG_Mat4 m, float angle);
-void TCG_Mat4RotateZ(TCG_Mat4 m, float angle);
 
 /**
+ * @brief Set a matrix to the identity matrix.
+ *
+ * @param m matrix.
+ */
+void TCG_Mat4Identity(TCG_Mat4 m);
+
+/**
+ * @brief Set a matrix to translation matrix.
+ *
+ * @param m matrix.
+ * @param position position.
+ */
+void TCG_Mat4Translate(TCG_Mat4 m, TCG_Vec3 position);
+
+/**
+ * @brief Set a matrix to scaling matrix.
+ *
+ * @param m matrix.
+ * @param scale scale.
+ */
+void TCG_Mat4Scale(TCG_Mat4 m, TCG_Vec3 scale);
+
+/**
+ * @brief Set a matrix to rotation matrix around the X axis.
+ *
+ * @param m matrix.
+ * @param angle angle.
+ */
+void TCG_Mat4RotateX(TCG_Mat4 m, float angle);
+
+/**
+ * @brief Set a matrix to rotation matrix around the Y axis.
+ *
+ * @param m matrix.
+ * @param angle angle.
+ */
+void TCG_Mat4RotateY(TCG_Mat4 m, float angle);
+
+/**
+ * @brief Set a matrix to rotation matrix around the Z axis.
+ *
+ * @param m matrix.
+ * @param angle angle.
+ */
+void TCG_Mat4RotateZ(TCG_Mat4 m, float angle);
+
+/*
  * The following functions are equivalent to:
  * TCG_Mat4 op, res;
  * TCG_Mat4Operation(op, ...);
@@ -226,43 +368,83 @@ void TCG_Mat4RotateYMul(TCG_Mat4 m, float angle);
 void TCG_Mat4RotateZMul(TCG_Mat4 m, float angle);
 
 /**
- * The following functions multiplies a * b and saves the result
- * to b. B = A * B
+ * @brief Compute the product of two matrices.
+ *
+ * Computes the a * b and saves the value to b.
+ *
+ * @param a matrix.
+ * @param b matrix.
  */
 void TCG_Mat4Mul(const TCG_Mat4 a, TCG_Mat4 b);
 
-/* ======== SORTING ======== */
+/** @} */
 
+/**
+ * @name Sorting related functions.
+ * @{
+ */
+
+/**
+ * @brief Compare the average depth of two polygons.
+ *
+ * @param p1 the start vertex index of the first polygon.
+ * @param p2 the start vertex index of the second polygon.
+ * @retval -1 if the average depth of the first polygon is less than the average
+ * depth of the second polygon.
+ * @retval 0 if the average depth of both polygons are equal.
+ * @retval 1 if the average depth of the first polygon is greater than the average
+ * depth of the second polygon.
+ */
 int TCG_ComparePolygonsDepth(const TCG_Data *data, TCG_Uint p1, TCG_Uint p2);
 
 /**
- * Sorts polygon by depth (closest to farthest).
- * Intended for be used when rendering with painter's algorithm.
+ * @brief Sort polygons by depth.
+ *
+ * Intended to be used for renderization with painter's algorithm.
  * It works with any type of polygon.
+ *
+ * @param data data.
+ * @returns 1 at success, 0 at failure.
  */
 int TCG_SortByDepth(TCG_Data *data);
 
+/**
+ * @brief Verify if the polygons are sorted by depth.
+ *
+ * @param data data.
+ * @returns 1 if the polygons are sorted by depth, 0 otherwise.
+ */
 int TCG_IsSortedByDepth(const TCG_Data *data);
 
-/* ======= RASTERIZATION ======= */
+/** @} */
 
 /**
- * Renders all polygons using wireframe mode.
- * It works with any type of polygon.
+ * @name Rasterization related functions.
+ * @{
+ */
+
+/**
+ * @brief Render all polygons with wireframe mode.
+ *
+ * @param data data.
  */
 void TCG_RenderWireframe(TCG_Data *data);
 
 /**
- * Renders all polygons using affine transformation (not perspective-correct).
- * It works with any type of polygon.
+ * @brief Render all polygons with affine texture mapping.
+ *
+ * @param data data.
  */
 void TCG_RenderAffine(TCG_Data *data);
 
 /**
- * Renders all polygons using perspective correct texture mapping.
- * It works with any type of polygon.
+ * @brief Render all polygons with perspective-correct texture mapping.
+ *
+ * @param data data.
  */
 void TCG_RenderPerspective(TCG_Data *data);
+
+/** @} */
 
 #ifdef __cplusplus
 }
@@ -401,10 +583,10 @@ static int TCG_MakeTriClipContext(TCG_ClipContext *ctx);
 
 /* General clipping */
 static uint TCG_ClipPoly2(const TCG_Data *data, uint poly_start);
-static uint TCG_ClipPoly3(TCG_Data *data, uint poly_start);
+static uint TCG_ClipPoly3(TCG_Data *data, uint poly_start, int *error);
 
 static void TCG_SmartClipping2(TCG_Data *data);
-static void TCG_SmartClipping3(TCG_Data *data);
+static void TCG_SmartClipping3(TCG_Data *data, int *error);
 
 /* Culling */
 static int TCG_IsTriangleFrontFacing(const TCG_Data *data, uint poly_start);
@@ -884,13 +1066,16 @@ static uint TCG_ClipPoly2(const TCG_Data *data, uint poly_start) {
 	return 2;
 }
 
-static uint TCG_ClipPoly3(TCG_Data *data, uint poly_start) {
+static uint TCG_ClipPoly3(TCG_Data *data, uint poly_start, int *error) {
 	TCG_ClipContext ctx;
 	uint i;
 
 	ctx = TCG_CreateClipContext(data, poly_start);
 
-	if(ctx.error) return 0;
+	if(ctx.error) {
+		*error = 1;
+		return 0;
+	}
 
 	for(i = 0; i < 6; i++) {
 		vec4_copy(ctx.normal, frustum_planes[i]);
@@ -902,7 +1087,10 @@ static uint TCG_ClipPoly3(TCG_Data *data, uint poly_start) {
 		if(ctx.output_list.len == 0) return 0;
 	}
 
-	if(!TCG_MakeTriClipContext(&ctx)) return 0;
+	if(!TCG_MakeTriClipContext(&ctx)) {
+		*error = 1;
+		return 0;
+	}
 
 	return (ctx.output_list.len - 2) * 3;
 }
@@ -924,7 +1112,7 @@ static void TCG_SmartClipping2(TCG_Data *data) {
 	}
 }
 
-static void TCG_SmartClipping3(TCG_Data *data) {
+static void TCG_SmartClipping3(TCG_Data *data, int *error) {
 	uint i = 0, n = data->polygon_type, clipped = 0;
 
 	while(i < data->len - clipped) {
@@ -933,7 +1121,11 @@ static void TCG_SmartClipping3(TCG_Data *data) {
 			continue;
 		}
 
-		clipped += TCG_ClipPoly3(data, i);
+		clipped += TCG_ClipPoly3(data, i, error);
+
+		if(*error) {
+			break;
+		}
 
 		TCG_RemovePolygon(data, i);
 
@@ -1304,14 +1496,6 @@ int TCG_AppendData(TCG_Data *data, const void *p, TCG_Uint num_points) {
 	return 1;
 }
 
-void TCG_TransformPart(const TCG_Data *data, const TCG_Mat4 m, TCG_Uint start_point, TCG_Uint len) {
-	uint i;
-
-	for(i = 0; i < len; i++) {
-		TCG_ApplyTransformOnPoint(data, start_point + i, m);
-	}
-}
-
 void TCG_ResetW(const TCG_Data *data) {
 	uint i;
 
@@ -1321,7 +1505,11 @@ void TCG_ResetW(const TCG_Data *data) {
 }
 
 void TCG_Transform(const TCG_Data *data, const TCG_Mat4 m) {
-	TCG_TransformPart(data, m, 0, data->len);
+	uint i;
+
+	for(i = 0; i < data->len; i++) {
+		TCG_ApplyTransformOnPoint(data, i, m);
+	}
 }
 
 void TCG_DumbClipping(TCG_Data *data) {
@@ -1337,7 +1525,9 @@ void TCG_DumbClipping(TCG_Data *data) {
 	}
 }
 
-void TCG_SmartClipping(TCG_Data *data) {
+int TCG_SmartClipping(TCG_Data *data) {
+	int error = 0;
+
 	switch(data->polygon_type) {
 		default:
 			TCG_DumbClipping(data);
@@ -1348,9 +1538,11 @@ void TCG_SmartClipping(TCG_Data *data) {
 			break;
 
 		case 3:
-			TCG_SmartClipping3(data);
+			TCG_SmartClipping3(data, &error);
 			break;
 	}
+
+	return error;
 }
 
 void TCG_CullFaces(TCG_Data *data, int flags) {
