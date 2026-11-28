@@ -4,7 +4,7 @@ TinyCG is a utility single header library for Computer Graphics. It is written
 in C89 (ANSI C) with no dependencies (not even C standard library) and is
 distributed under the zlib license. This library supports arbitrary vertex
 structs through an abstraction called TCG\_Data. See the [example section
-below](#example).
+below](#data-creation-and-vertex-processing).
 
 ![Cube rendered with TinyCG](screenshots/cube.png)
 A cube rendered with TinyCG (see the source code [here](example2.c)).
